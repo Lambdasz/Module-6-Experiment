@@ -1,0 +1,72 @@
+{
+  "execution_id": "exec_m6_sample_1",
+  "status": "success",
+  "execution_time_ms": 114,
+  "metrics": {
+    "total_pixels": 1920000,
+    "vegetation_pixels": 284507,
+    "vegetation_coverage_pct": 14.818073,
+    "mean_vari": 0.123056,
+    "mean_r": 0.31531,
+    "mean_g": 0.359655,
+    "mean_b": 0.266628,
+    "std_r": 0.123679,
+    "std_g": 0.117483,
+    "std_b": 0.118059,
+    "mean_hue_deg": 90.936155,
+    "mean_saturation": 0.172457,
+    "vigorous_pct": 6.293343,
+    "moderate_stress_pct": 69.174045,
+    "severe_stress_pct": 24.532613,
+    "dominant_condition": "moderate_stress",
+    "yellowing_pct": 2.148278,
+    "browning_pct": 3.915194,
+    "grid_cells": 16,
+    "plots_analyzed": 0,
+    "highest_plot_id": null,
+    "lowest_plot_id": null
+  },
+  "artifacts": {
+    "condition_map": {
+      "file_path": "experiment_results\\exec_m6_sample_1_condition_map.png",
+      "format": "image/png",
+      "bounds": [
+        115.97405073899151,
+        29.760474125943226,
+        115.97554326100848,
+        29.761445874056776
+      ]
+    },
+    "yellowing_mask": {
+      "file_path": "experiment_results\\exec_m6_sample_1_yellowing_mask.png",
+      "format": "image/png",
+      "bounds": [
+        115.97405073899151,
+        29.760474125943226,
+        115.97554326100848,
+        29.761445874056776
+      ]
+    },
+    "browning_mask": {
+      "file_path": "experiment_results\\exec_m6_sample_1_browning_mask.png",
+      "format": "image/png",
+      "bounds": [
+        115.97405073899151,
+        29.760474125943226,
+        115.97554326100848,
+        29.761445874056776
+      ]
+    },
+    "condition_zonation": {
+      "file_path": "experiment_results\\exec_m6_sample_1_condition_zonation.geojson",
+      "format": "application/geo+json",
+      "bounds": [
+        115.97405073899151,
+        29.760474125943226,
+        115.97554326100848,
+        29.761445874056776
+      ]
+    }
+  },
+  "error": null
+}

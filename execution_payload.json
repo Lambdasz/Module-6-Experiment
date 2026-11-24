@@ -1,0 +1,37 @@
+{
+  "$schema": "https://aerial-analytics.local/schemas/execution_payload.v1.json",
+  "execution_id": "exec_m6_sample_1",
+  "session_id": "session_m6_demo",
+  "output_dir": "experiment_results",
+  "target": {
+    "granularity": "single_image",
+    "image_path": "assets/IMG_SAMPLE_1.jpeg",
+    "mime_type": "image/jpeg",
+    "metadata": {
+      "resolution": [1600, 1200],
+      "gps": { "lat": 29.76096, "lon": 115.974797 },
+      "altitude": 120.0,
+      "relative_altitude": 100.0,
+      "focal_length_35mm": 24.0,
+      "timestamp": "2026-11-24T12:00:00Z"
+    }
+  },
+  "parameters": {
+    "mask_source": "auto",
+    "module4_method": "ExG",
+    "module4_threshold": 0.1,
+    "mask_path": "",
+    "exg_threshold": 0.04,
+    "min_brightness": 0.08,
+    "max_brightness": 0.95,
+    "threshold_vigorous": 0.25,
+    "threshold_moderate": 0.05,
+    "yellowing_hue_min": 50.0,
+    "yellowing_hue_max": 75.0,
+    "yellowing_sat_min": 0.2,
+    "browning_min_rbvi": 0.15,
+    "browning_r_g_ratio": 0.9,
+    "grid_size": 4,
+    "plots": ""
+  }
+}
