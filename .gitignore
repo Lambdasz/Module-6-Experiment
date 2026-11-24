@@ -32,6 +32,11 @@ ENV/
 *.swp
 *.swo
 
+# Rust build artifacts and compiled plugin binaries
+/target/
+/bin/
+*.pdb
+
 # Operating System files
 .DS_Store
 Thumbs.db
