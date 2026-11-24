@@ -1,0 +1,693 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              115.97405073899151,
+              29.761445874056776
+            ],
+            [
+              115.97442386949575,
+              29.761445874056776
+            ],
+            [
+              115.97442386949575,
+              29.761202937028386
+            ],
+            [
+              115.97405073899151,
+              29.761202937028386
+            ],
+            [
+              115.97405073899151,
+              29.761445874056776
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "cell_id": "r1c1",
+        "row": 0,
+        "col": 0,
+        "total_pixels": 120000,
+        "canopy_pixels": 0,
+        "canopy_pct": 0.0,
+        "vigorous_pct": 0.0,
+        "moderate_stress_pct": 0.0,
+        "severe_stress_pct": 0.0,
+        "dominant_condition": "none",
+        "dominant_pct": 0.0
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              115.97442386949575,
+              29.761445874056776
+            ],
+            [
+              115.974797,
+              29.761445874056776
+            ],
+            [
+              115.974797,
+              29.761202937028386
+            ],
+            [
+              115.97442386949575,
+              29.761202937028386
+            ],
+            [
+              115.97442386949575,
+              29.761445874056776
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "cell_id": "r1c2",
+        "row": 0,
+        "col": 1,
+        "total_pixels": 120000,
+        "canopy_pixels": 11433,
+        "canopy_pct": 9.5275,
+        "vigorous_pct": 0.0,
+        "moderate_stress_pct": 73.147905,
+        "severe_stress_pct": 26.852095,
+        "dominant_condition": "moderate_stress",
+        "dominant_pct": 73.147905
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              115.974797,
+              29.761445874056776
+            ],
+            [
+              115.97517013050424,
+              29.761445874056776
+            ],
+            [
+              115.97517013050424,
+              29.761202937028386
+            ],
+            [
+              115.974797,
+              29.761202937028386
+            ],
+            [
+              115.974797,
+              29.761445874056776
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "cell_id": "r1c3",
+        "row": 0,
+        "col": 2,
+        "total_pixels": 120000,
+        "canopy_pixels": 34092,
+        "canopy_pct": 28.41,
+        "vigorous_pct": 6.35633,
+        "moderate_stress_pct": 77.757245,
+        "severe_stress_pct": 15.886425,
+        "dominant_condition": "moderate_stress",
+        "dominant_pct": 77.757245
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              115.97517013050424,
+              29.761445874056776
+            ],
+            [
+              115.97554326100848,
+              29.761445874056776
+            ],
+            [
+              115.97554326100848,
+              29.761202937028386
+            ],
+            [
+              115.97517013050424,
+              29.761202937028386
+            ],
+            [
+              115.97517013050424,
+              29.761445874056776
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "cell_id": "r1c4",
+        "row": 0,
+        "col": 3,
+        "total_pixels": 120000,
+        "canopy_pixels": 17517,
+        "canopy_pct": 14.5975,
+        "vigorous_pct": 0.702175,
+        "moderate_stress_pct": 58.526003,
+        "severe_stress_pct": 40.771822,
+        "dominant_condition": "moderate_stress",
+        "dominant_pct": 58.526003
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              115.97405073899151,
+              29.761202937028386
+            ],
+            [
+              115.97442386949575,
+              29.761202937028386
+            ],
+            [
+              115.97442386949575,
+              29.76096
+            ],
+            [
+              115.97405073899151,
+              29.76096
+            ],
+            [
+              115.97405073899151,
+              29.761202937028386
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "cell_id": "r2c1",
+        "row": 1,
+        "col": 0,
+        "total_pixels": 120000,
+        "canopy_pixels": 7285,
+        "canopy_pct": 6.070833,
+        "vigorous_pct": 0.0,
+        "moderate_stress_pct": 70.816747,
+        "severe_stress_pct": 29.183253,
+        "dominant_condition": "moderate_stress",
+        "dominant_pct": 70.816747
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              115.97442386949575,
+              29.761202937028386
+            ],
+            [
+              115.974797,
+              29.761202937028386
+            ],
+            [
+              115.974797,
+              29.76096
+            ],
+            [
+              115.97442386949575,
+              29.76096
+            ],
+            [
+              115.97442386949575,
+              29.761202937028386
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "cell_id": "r2c2",
+        "row": 1,
+        "col": 1,
+        "total_pixels": 120000,
+        "canopy_pixels": 7382,
+        "canopy_pct": 6.151667,
+        "vigorous_pct": 0.0,
+        "moderate_stress_pct": 31.49553,
+        "severe_stress_pct": 68.50447,
+        "dominant_condition": "severe_stress",
+        "dominant_pct": 68.50447
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              115.974797,
+              29.761202937028386
+            ],
+            [
+              115.97517013050424,
+              29.761202937028386
+            ],
+            [
+              115.97517013050424,
+              29.76096
+            ],
+            [
+              115.974797,
+              29.76096
+            ],
+            [
+              115.974797,
+              29.761202937028386
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "cell_id": "r2c3",
+        "row": 1,
+        "col": 2,
+        "total_pixels": 120000,
+        "canopy_pixels": 27934,
+        "canopy_pct": 23.278333,
+        "vigorous_pct": 7.703873,
+        "moderate_stress_pct": 65.85881,
+        "severe_stress_pct": 26.437317,
+        "dominant_condition": "moderate_stress",
+        "dominant_pct": 65.85881
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              115.97517013050424,
+              29.761202937028386
+            ],
+            [
+              115.97554326100848,
+              29.761202937028386
+            ],
+            [
+              115.97554326100848,
+              29.76096
+            ],
+            [
+              115.97517013050424,
+              29.76096
+            ],
+            [
+              115.97517013050424,
+              29.761202937028386
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "cell_id": "r2c4",
+        "row": 1,
+        "col": 3,
+        "total_pixels": 120000,
+        "canopy_pixels": 7062,
+        "canopy_pct": 5.885,
+        "vigorous_pct": 0.594732,
+        "moderate_stress_pct": 58.397055,
+        "severe_stress_pct": 41.008213,
+        "dominant_condition": "moderate_stress",
+        "dominant_pct": 58.397055
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              115.97405073899151,
+              29.76096
+            ],
+            [
+              115.97442386949575,
+              29.76096
+            ],
+            [
+              115.97442386949575,
+              29.760717062971615
+            ],
+            [
+              115.97405073899151,
+              29.760717062971615
+            ],
+            [
+              115.97405073899151,
+              29.76096
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "cell_id": "r3c1",
+        "row": 2,
+        "col": 0,
+        "total_pixels": 120000,
+        "canopy_pixels": 38011,
+        "canopy_pct": 31.675833,
+        "vigorous_pct": 5.693089,
+        "moderate_stress_pct": 64.336639,
+        "severe_stress_pct": 29.970272,
+        "dominant_condition": "moderate_stress",
+        "dominant_pct": 64.336639
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              115.97442386949575,
+              29.76096
+            ],
+            [
+              115.974797,
+              29.76096
+            ],
+            [
+              115.974797,
+              29.760717062971615
+            ],
+            [
+              115.97442386949575,
+              29.760717062971615
+            ],
+            [
+              115.97442386949575,
+              29.76096
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "cell_id": "r3c2",
+        "row": 2,
+        "col": 1,
+        "total_pixels": 120000,
+        "canopy_pixels": 13952,
+        "canopy_pct": 11.626667,
+        "vigorous_pct": 1.540998,
+        "moderate_stress_pct": 48.236812,
+        "severe_stress_pct": 50.22219,
+        "dominant_condition": "severe_stress",
+        "dominant_pct": 50.22219
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              115.974797,
+              29.76096
+            ],
+            [
+              115.97517013050424,
+              29.76096
+            ],
+            [
+              115.97517013050424,
+              29.760717062971615
+            ],
+            [
+              115.974797,
+              29.760717062971615
+            ],
+            [
+              115.974797,
+              29.76096
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "cell_id": "r3c3",
+        "row": 2,
+        "col": 2,
+        "total_pixels": 120000,
+        "canopy_pixels": 12170,
+        "canopy_pct": 10.141667,
+        "vigorous_pct": 4.905505,
+        "moderate_stress_pct": 64.059162,
+        "severe_stress_pct": 31.035333,
+        "dominant_condition": "moderate_stress",
+        "dominant_pct": 64.059162
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              115.97517013050424,
+              29.76096
+            ],
+            [
+              115.97554326100848,
+              29.76096
+            ],
+            [
+              115.97554326100848,
+              29.760717062971615
+            ],
+            [
+              115.97517013050424,
+              29.760717062971615
+            ],
+            [
+              115.97517013050424,
+              29.76096
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "cell_id": "r3c4",
+        "row": 2,
+        "col": 3,
+        "total_pixels": 120000,
+        "canopy_pixels": 10044,
+        "canopy_pct": 8.37,
+        "vigorous_pct": 0.029869,
+        "moderate_stress_pct": 49.780964,
+        "severe_stress_pct": 50.189168,
+        "dominant_condition": "severe_stress",
+        "dominant_pct": 50.189168
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              115.97405073899151,
+              29.760717062971615
+            ],
+            [
+              115.97442386949575,
+              29.760717062971615
+            ],
+            [
+              115.97442386949575,
+              29.760474125943226
+            ],
+            [
+              115.97405073899151,
+              29.760474125943226
+            ],
+            [
+              115.97405073899151,
+              29.760717062971615
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "cell_id": "r4c1",
+        "row": 3,
+        "col": 0,
+        "total_pixels": 120000,
+        "canopy_pixels": 50724,
+        "canopy_pct": 42.27,
+        "vigorous_pct": 9.222459,
+        "moderate_stress_pct": 85.093841,
+        "severe_stress_pct": 5.6837,
+        "dominant_condition": "moderate_stress",
+        "dominant_pct": 85.093841
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              115.97442386949575,
+              29.760717062971615
+            ],
+            [
+              115.974797,
+              29.760717062971615
+            ],
+            [
+              115.974797,
+              29.760474125943226
+            ],
+            [
+              115.97442386949575,
+              29.760474125943226
+            ],
+            [
+              115.97442386949575,
+              29.760717062971615
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "cell_id": "r4c2",
+        "row": 3,
+        "col": 1,
+        "total_pixels": 120000,
+        "canopy_pixels": 15981,
+        "canopy_pct": 13.3175,
+        "vigorous_pct": 1.320318,
+        "moderate_stress_pct": 77.961329,
+        "severe_stress_pct": 20.718353,
+        "dominant_condition": "moderate_stress",
+        "dominant_pct": 77.961329
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              115.974797,
+              29.760717062971615
+            ],
+            [
+              115.97517013050424,
+              29.760717062971615
+            ],
+            [
+              115.97517013050424,
+              29.760474125943226
+            ],
+            [
+              115.974797,
+              29.760474125943226
+            ],
+            [
+              115.974797,
+              29.760717062971615
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "cell_id": "r4c3",
+        "row": 3,
+        "col": 2,
+        "total_pixels": 120000,
+        "canopy_pixels": 18167,
+        "canopy_pct": 15.139167,
+        "vigorous_pct": 19.920735,
+        "moderate_stress_pct": 74.778444,
+        "severe_stress_pct": 5.30082,
+        "dominant_condition": "moderate_stress",
+        "dominant_pct": 74.778444
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              115.97517013050424,
+              29.760717062971615
+            ],
+            [
+              115.97554326100848,
+              29.760717062971615
+            ],
+            [
+              115.97554326100848,
+              29.760474125943226
+            ],
+            [
+              115.97517013050424,
+              29.760474125943226
+            ],
+            [
+              115.97517013050424,
+              29.760717062971615
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "cell_id": "r4c4",
+        "row": 3,
+        "col": 3,
+        "total_pixels": 120000,
+        "canopy_pixels": 12753,
+        "canopy_pct": 10.6275,
+        "vigorous_pct": 15.165059,
+        "moderate_stress_pct": 66.556889,
+        "severe_stress_pct": 18.278052,
+        "dominant_condition": "moderate_stress",
+        "dominant_pct": 66.556889
+      }
+    }
+  ]
+}
