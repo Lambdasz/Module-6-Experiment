@@ -1,351 +1,169 @@
-# Lambdasz Aerial Analytics Platform — Module 6
+# Lambdasz Aerial Analytics Platform — Module 6 (Pure Functional Rust)
 
 ## RGB Vegetation Condition Analysis (Drone Remote Sensing)
 
-[![Python](https://img.shields.io/badge/Python-3.9%2B-blue.svg)](https://www.python.org/)
-[![Platform](https://img.shields.io/badge/Platform-Lambdasz%20Aerial%20Analytics-orange.svg)]()
-[![License](https://img.shields.io/badge/License-Academic%20%2F%20MIT-lightgrey.svg)]()
+[![Rust](https://img.shields.io/badge/Rust-2021%20(1.100%2B)-orange.svg)](https://www.rust-lang.org/)
+[![Functional](https://img.shields.io/badge/Paradigm-100%25%20Pure%20Functional-emerald.svg)]()
+[![Arity](https://img.shields.io/badge/Max%20Arity-%E2%89%A4%202%20Params-blue.svg)]()
+[![License](https://img.shields.io/badge/License-MIT-lightgrey.svg)](LICENSE)
 
 ---
 
-## 1. Deskripsi Modul
+## 1. Deskripsi Modul & Integrasi Langsung Modul 4
 
-**Module 6 (RGB Vegetation Condition Analysis)** merupakan komponen analitik citra udara drone pada platform **Lambdasz Aerial Analytics**. Modul ini dirancang untuk mengevaluasi tingkat kesehatan, vigoritas, dan kondisi visual kanopi vegetasi secara kuantitatif berbasis data spektral **RGB tampak standar** (tanpa memerlukan sensor Near-Infrared/NIR atau kamera multispektral yang mahal).
+**Module 6 (`vegetation-condition-analysis`)** merupakan plugin dan pustaka analitik kondisi vegetasi berbasis citra udara RGB tampak (*visible-band UAV imagery*) pada platform **Lambdasz Aerial Analytics**. Seluruh kode Python terdahulu telah ditulis ulang menjadi **100% Pure Functional Rust Crate & Binary Plugin** yang terintegrasi langsung melalui dependensi lokal Cargo dengan **Module 4 (`rgb-vegetation-detection` / `rgb_vegetation`)** pada `@[Aerial-Analytics-Platform]`.
 
-Secara arsitektural, Modul 6 memproses area kanopi vegetasi yang telah diisolasi dari latar belakang non-vegetasi (seperti tanah terbuka, aspal, air, dan atap bangunan). Untuk memastikan eksekusi eksperimen yang mandiri (_decoupled_), modul ini dilengkapi dengan adapter _Mock Module 4_ berbasis algoritma _Excess Green_ ($ExG$) thresholding.
+### Integrasi Langsung dengan `rgb_vegetation` (Modul 4)
 
----
-
-## 2. Landasan Ilmiah & Metodologi (Research Grounding)
-
-Implementasi algoritma pada modul ini berakar kuat pada temuan empiris literatur ilmiah remote sensing berikut:
-
-1. **[Coswosk et al. (2024) — _Remote Sensing_](https://doi.org/10.3390/rs16163015)**:
-   - Indeks **VARI** (_Visible Atmospherically Resistant Index_) $\frac{G - R}{G + R - B}$ terbukti memiliki korelasi linear tertinggi ($r = 0.99$) terhadap biomassa hijau dan aktivitas fotosintesis kanopi di bawah pencahayaan alami drone.
-   - Sudut **Hue ($H$)** pada ruang warna HSL ($r = 0.97\text{--}0.99$) dan komponen ruang warna CIELab merupakan pemisah spektral paling stabil terhadap variasi intensitas cahaya.
-   - Gejala klorosis atau penuaan dini kanopi diidentifikasi melalui transisi sudut Hue dari hijau ke kuning ($50^\circ \le H \le 75^\circ$).
-
-2. **[Peticilă et al. (2025) — _AgriEngineering_](https://doi.org/10.3390/agriengineering7120431)**:
-   - Menghitung indeks vegetasi langsung pada citra tanpa segmentasi kanopi menimbulkan distorsi spektral akibat pantulan tanah terbuka (_soil background_) dan seresah kering.
-   - **Pre-masking kanopi wajib dilakukan sebelum kalkulasi indeks kondisi.**
-
-3. **[Matyukira & Mhangara (2024/2025) — _Geocarto International_](https://doi.org/10.1080/10106049.2025.2509873)**:
-   - Peringatan multikolinearitas (_Variance Inflation Factor_ tinggi): pemilihan indeks dibatasi pada metrik non-redundan.
-   - Indeks **RBVI** (_Red-Blue Vegetation Index_) $\frac{R - B}{R + B}$ dan rasio reflektansi merah dominan ($R > 0.90 \times G$) terbukti paling responsif dalam mendeteksi stres berat, daun terbakar matahari, dehidrasi, dan nekrosis (_browning_).
+- **Pemuat & Tipe Citra**: Memakai langsung `rgb_vegetation::load_image` dan `rgb_vegetation::RgbArray` (`[0.0, 255.0]`) disertai transformasi murni `normalize_rgb` dan `denormalize_rgb`.
+- **Tiga Mode Sumber Mask Kanopi (`CanopyMaskSource`)**:
+  1. **`Module4Index { method, threshold }`**: Memanggil langsung `rgb_vegetation::calculate_vegetation_index` (`ExG`, `ExR`, atau `VARI`) dan `rgb_vegetation::apply_threshold`.
+  2. **`AutoChromatic(CanopyFilterConfig)`**: Isolasi kanopi kromatik otomatis ($ExG = 2g - r - b > 0.04$, $G > R$, dan rentang luminansi $0.08 < L < 0.95$).
+  3. **`MaskFile(PathBuf)`**: Membaca berkas PNG masker biner eksternal hasil eksekusi plugin Modul 4.
+- **Metrik Pengayaan & Georeferensi**: Memanggil `rgb_vegetation::analyze_green_pixels`, `rgb_vegetation::count_green_pixels`, `rgb_vegetation::calculate_gsd`, `rgb_vegetation::calculate_gsd_from_hfov`, `rgb_vegetation::calculate_bounds_from_gps`, serta `rgb_vegetation::calculate_bounds_from_geometry`.
 
 ---
 
-## 3. Paradigma Pemrograman (Strict Pure Functional Paradigm)
+## 2. Hukum Pemrograman Fungsional Murni & Fixed Parameter Arity
 
-Seluruh logika komputasi analitik dibangun mematuhi aturan pemrograman fungsional murni:
+Seluruh kode sumber Rust di bawah `src/` mematuhi aturan ketat berikut:
 
-- **Immutability (Ketidakberubahan)**: Tidak ada mutasi array citra secara _in-place_ (dilarang menggunakan `img[mask] = ...` atau operasi mutasi internal). Setiap transformasi menghasilkan array atau struktur data baru (`np.where`, slicing immutabel, pure transforms).
-- **Referential Transparency & Deterministic**: Output fungsi hanya bergantung secara deterministik pada argumen input tanpa membaca atau menulis _global state_.
-- **Separation of Concerns (Pemisahan I/O)**: Komputasi matematis/matriks dipisahkan secara tegas dari operasi input/output berkas ke disk.
-- **Numerical Stability**: Seluruh formula pembagian ditambahkan konstanta regularisasi $\epsilon = 10^{-6}$ pada penyebut untuk mengeliminasi potensi `ZeroDivisionError`, `NaN`, atau `Inf`.
-
----
-
-## 4. Arsitektur Submodul & Spesifikasi API
-
-### A. Adapter Isolasi Kanopi: `mock_detect_vegetation`
-
-```python
-def mock_detect_vegetation(rgb_float: np.ndarray) -> np.ndarray
-```
-
-- **Fungsi**: Mensimulasikan isolasi kanopi Modul 4.
-- **Formula**:
-  $$r = \frac{R}{R + G + B + \epsilon}, \quad g = \frac{G}{R + G + B + \epsilon}, \quad b = \frac{B}{R + G + B + \epsilon}$$
-  $$ExG = 2g - r - b$$
-- **Kriteria Kanopi Aktif**:
-  $$ExG > 0.04 \quad \land \quad G > R \quad \land \quad 0.08 < \text{Brightness} < 0.95$$
-  Menyaring lapangan pasir, jalan aspal, badan air, dan atap bangunan.
+1. **Zero Imperative Constructs**:
+   - Dilarang menggunakan `let mut`, parameter `mut`, perulangan `for`, `while`, `loop`, `continue`, `break`, serta mutasi koleksi *in-place* (`.push()`, `.extend()`, `.sort_by()`, `.insert()`).
+   - Seluruh transformasi dan agregasi memakai *pure iterator combinators* (`.iter()`, `.map()`, `.filter()`, `.flat_map()`, `.zip()`, `.fold()`, `.collect()`), akumulator *immutable* (`VariAccumulator`, `SpectralMeanAccumulator`, `SpectralVarianceAccumulator`, `ConditionAccumulator`, `PlotAccumulator`), produk Kartesius 2D, *ray-casting* fungsional murni, dan *Railway-Oriented Programming* (`Result`, `Option`, `?`, `.and_then()`, `.map_err()`).
+2. **Fixed Parameter Arity ($\le 2$ Parameter)**:
+   - Setiap fungsi dan metode di seluruh crate maksimal menerima **1 (Unary) atau 2 (Binary) parameter**, ditegakkan langsung oleh compiler melalui `clippy.toml` (`too-many-arguments-threshold = 2`) dan `#![deny(clippy::too_many_arguments)]`.
+   - Parameter berelasi dibungkus ke dalam *immutable context value objects* (`CanopyView`, `VariCanopyView`, `CanopyContext`, `RasterExtent`, `AnalysisInput`, `PipelineConfig`) dan *currying* (`make_condition_classifier`, `make_yellowing_predicate`, `make_browning_predicate`).
+3. **Functional Core, Imperative Shell**:
+   - Seluruh submodul komputasi inti (`constants`, `error`, `types`, `color`, `adapter`, `greenness`, `spectral`, `condition`, `yellowing`, `browning`, `georef`, `zonation`, `geojson`, `pipeline`) 100% bebas dari efek samping I/O disk, variabel lingkungan, jam sistem, maupun pencetakan konsol.
+   - Seluruh efek samping diisolasi di `src/io.rs`, `src/main.rs`, dan `src/bin/experiment.rs`.
 
 ---
 
-### B. M6.1: Intensitas Kehijauan Kanopi (`calculate_green_intensity`)
+## 3. Landasan Ilmiah (*Research Grounding*)
 
-```python
-def calculate_green_intensity(rgb_img: np.ndarray, mask: np.ndarray, method: str = "VARI") -> np.ndarray
-```
-
-- **Fungsi**: Menghitung grid intensitas vigoritas kontinu bounded pada interval $[-1.0, 1.0]$.
-- **Formula VARI**:
-  $$\text{VARI} = \frac{G - R}{G + R - B + \epsilon}$$
-- **Keluaran**: Nilai VARI untuk piksel kanopi (`mask == True`), dan `0.0` untuk piksel non-vegetasi.
-
----
-
-### C. M6.2: Analisis Karakteristik Warna Kanopi (`analyze_color_characteristics`)
-
-```python
-def analyze_color_characteristics(rgb_img: np.ndarray, mask: np.ndarray) -> Dict[str, float]
-```
-
-- **Fungsi**: Mengekstrak distribusi fotometrik dan metrik warna kanopi murni.
-- **Metrik**:
-  - Mean & Standard Deviation kanal $R, G, B$.
-  - Mean Sudut Hue HSL ($0^\circ\text{--}360^\circ$).
-  - Mean Saturasi HSL ($0.0\text{--}1.0$).
+1. **Coswosk et al. (2024)** — *Remote Sensing*, 16(16), 3015:
+   - Indeks **VARI** ($\frac{G - R}{G + R - B + \epsilon}$) berkorelasi linear tinggi ($r = 0.99$) terhadap aktivitas fotosintesis kanopi.
+   - Sudut **Hue ($H$)** HSL ($r = 0.97\text{--}0.99$) paling stabil terhadap variasi eksposur drone; klorosis ditandai oleh pergeseran $50^\circ \le H \le 75^\circ$ dengan $\text{Saturation} > 0.20$.
+2. **Peticilă et al. (2025)** — *AgriEngineering*, 7(12), 431:
+   - Pra-masking kanopi wajib dilakukan sebelum kalkulasi indeks agar tanah terbuka dan latar belakang non-vegetasi tidak mendistorsi nilai spektral.
+3. **Matyukira & Mhangara (2025)** — *Geocarto International*, 40(1), 2509873:
+   - Indeks **RBVI** ($\frac{R - B}{R + B + \epsilon} > 0.15$) bersama dominansi kanal Merah ($R > 0.90 \times G$) efektif mendeteksi nekrosis dan daun kering tanpa multikolinearitas tinggi.
+4. **Gitelson et al. (2002)** — *Remote Sensing of Environment*, 80(1), 76–87:
+   - Formulasi asli indeks VARI yang tahan terhadap efek atmosfer dan iluminasi tampak.
 
 ---
 
-### D. M6.3: Klasifikasi Tingkat Kondisi Kanopi (`classify_vegetation_condition`)
-
-```python
-def classify_vegetation_condition(vari_grid: np.ndarray, mask: np.ndarray, thresholds: dict = None) -> Tuple[np.ndarray, Dict[str, Any]]
-```
-
-- **Tingkat Kondisi (3-Tier Physiological States)**:
-  - **Class 3 (Vigorous)**: $\text{VARI} \ge 0.25$
-  - **Class 2 (Moderate Stress)**: $0.05 \le \text{VARI} < 0.25$
-  - **Class 1 (Severe Stress)**: $\text{VARI} < 0.05$
-  - **Class 0 (Non-vegetation)**: Piksel latar belakang non-kanopi.
-- **Keluaran**: Array klasifikasi diskrit (`uint8`) dan statistik persentase luasan kanopi per kelas.
-
----
-
-### E. M6.4: Deteksi Klorosis / Penuaan (`detect_yellowing`)
-
-```python
-def detect_yellowing(rgb_img: np.ndarray, mask: np.ndarray) -> Tuple[np.ndarray, float]
-```
-
-- **Fungsi**: Mengisolasi degradasi klorofil daun pada kanopi aktif.
-- **Kriteria Spektral**:
-  $$\text{mask} \quad \land \quad 50^\circ \le \text{Hue} \le 75^\circ \quad \land \quad \text{Saturation} > 0.20$$
-- **Keluaran**: Binary mask piksel menguning dan persentase luasannya terhadap kanopi aktif.
-
----
-
-### F. M6.5: Deteksi Nekrosis / Daun Kering (`detect_browning`)
-
-```python
-def detect_browning(rgb_img: np.ndarray, mask: np.ndarray) -> Tuple[np.ndarray, float]
-```
-
-- **Fungsi**: Mengidentifikasi jaringan daun mati/kering kecokelatan (_browning_ / _necrosis_).
-- **Formula & Kriteria**:
-  $$\text{RBVI} = \frac{R - B}{R + B + \epsilon} > 0.15 \quad \land \quad R > 0.90 \times G$$
-- **Keluaran**: Binary mask piksel nekrosis dan persentase luasannya terhadap kanopi aktif.
-
----
-
-## 5. Struktur Direktori Proyek & Arsitektur Modular
-
-Untuk memaksimalkan *readability*, *maintainability*, dan kemudahan integrasi tim pengembang, seluruh fungsionalitas Modul 6 telah dipisahkan ke dalam modul/berkas terpisah di dalam paket `module6/`:
+## 4. Arsitektur Modular Proyek
 
 ```text
 Module-6-Experiment/
-├── assets/                                     # Citra drone masukan (input samples)
-│   ├── IMG_SAMPLE_1.jpeg
-│   ├── IMG_SAMPLE_2.jpeg
-│   ├── IMG_SAMPLE_3.jpeg
-│   ├── IMG_SAMPLE_4.jpeg
-│   └── IMG_SAMPLE_5.jpeg
-├── module6/                                    # Paket Inti Module 6 (Modular Architecture)
-│   ├── __init__.py                             # Re-export API publik, versioning, package metadata
-│   ├── constants.py                            # Konstanta numerik (EPSILON) & ambang batas default
-│   ├── types.py                                # Dataclass immutable (VegetationAnalysisResult)
-│   ├── color.py                                # Konversi ruang warna HSL murni tervektorisasi
-│   ├── adapter.py                              # Mock Module 4 adapter (mock_detect_vegetation via ExG)
-│   ├── greenness.py                            # Submodul M6.1: calculate_green_intensity (VARI)
-│   ├── spectral.py                             # Submodul M6.2: analyze_color_characteristics (RGB/HSL)
-│   ├── condition.py                            # Submodul M6.3: classify_vegetation_condition (3-Tier)
-│   ├── yellowing.py                            # Submodul M6.4: detect_yellowing (Klorosis / Senescence)
-│   ├── browning.py                             # Submodul M6.5: detect_browning (Nekrosis / RBVI)
-│   ├── pipeline.py                             # Orkestrator alur analitik murni (analyze_vegetation_image)
-│   └── io.py                                   # Pemisahan I/O (loader citra, discovery, plot, CSV)
-├── experiment_results/                         # Direktori luaran otomatis
-│   ├── IMG_SAMPLE_1_module6_analysis.png       # Panel visual multi-komparatif (200 DPI)
-│   ├── IMG_SAMPLE_2_module6_analysis.png
-│   ├── IMG_SAMPLE_3_module6_analysis.png
-│   ├── IMG_SAMPLE_4_module6_analysis.png
-│   ├── IMG_SAMPLE_5_module6_analysis.png
-│   └── module6_experiment_summary.csv          # Tabel rekapitulasi data statistik
-├── run_experiment_module6.py                   # Runner skrip eksperimen mandiri
-└── README.md                                   # Dokumentasi teknis & panduan modul
+├── Cargo.toml                  # Konfigurasi crate & tautan lokal ke Modul 4
+├── clippy.toml                 # Penegakan aritas parameter <= 2
+├── rustfmt.toml                # Standar pemformatan Rust konsisten
+├── manifest.json               # Kontrak manifest plugin Module 2
+├── parameters.json             # Skema parameter UI & eksekusi plugin
+├── inputs.json                 # Persyaratan citra masukan & dukungan AOI
+├── outputs.json                # Skema metrik & artefak luaran
+├── execution_payload.json      # Contoh payload eksekusi Module 2
+├── execution_result.json       # Contoh hasil eksekusi Module 2
+├── assets/                     # Dataset citra drone masukan
+├── experiment_results/         # Panel komparatif 2x3 PNG, masker layer, & CSV
+└── src/
+    ├── lib.rs                  # Root crate, lint strict, & re-export publik
+    ├── constants.rs            # Konstanta EPSILON (1e-6) & nilai baku ilmiah
+    ├── error.rs                # PluginError (thiserror) & konversi galat Modul 4
+    ├── types.rs                # Value objects immutable & akumulator fold murni
+    ├── color.rs                # Konversi RGB <-> HSL & primitif VARI/RBVI/ExG
+    ├── adapter.rs              # Jembatan langsung rgb_vegetation & isolasi kanopi
+    ├── greenness.rs            # M6.1: Grid VARI kontinu & rata-rata kanopi
+    ├── spectral.rs             # M6.2: Statistik mean/std RGB & Hue/Sat HSL
+    ├── condition.rs            # M6.3: Klasifikasi 3 kelas & kondisi dominan
+    ├── yellowing.rs            # M6.4: Deteksi klorosis / penguningan daun
+    ├── browning.rs             # M6.5: Deteksi nekrosis / pencokelatan daun
+    ├── georef.rs               # Georeferensi via Modul 4 & ray-casting murni
+    ├── zonation.rs             # M6.6 & M6.7: Zonasi grid & pemeringkatan plot
+    ├── geojson.rs              # Pembangun GeoJSON FeatureCollection murni
+    ├── pipeline.rs             # Orkestrator pipeline analitik murni M6.1–M6.7
+    ├── io.rs                   # Batas I/O, renderer PNG 2x3 murni, CSV & JSON
+    ├── main.rs                 # Entrypoint CLI plugin Module 2
+    └── bin/
+        └── experiment.rs       # Runner eksperimen batch (assets/ -> experiment_results/)
 ```
 
 ---
 
-## 6. Panduan Dokumentasi Tim Pengembang (Pydoc Documentation)
+## 5. Panduan Eksekusi
 
-Setiap fungsi dan kelas pada seluruh berkas di dalam paket `module6` telah didokumentasikan secara komprehensif mengikuti standar docstring PEP 257 / Google Style. Anggota tim developer lain dapat membaca dokumentasi ini secara langsung menggunakan antarmuka bawaan Python `pydoc`.
+### A. Menjalankan Eksperimen Batch Mandiri (`experiment`)
 
-### A. Membaca Dokumentasi via Terminal Konsol
+```powershell
+# Mode default (AutoChromatic ExG + luminansi + integrasi metrik & pemuat Modul 4)
+cargo run --release --bin experiment
 
-Untuk membaca dokumentasi paket utama atau submodul tertentu di terminal:
-
-```bash
-# Membaca dokumentasi menyeluruh paket module6
-python -m pydoc module6
-
-# Membaca dokumentasi submodul M6.1 (Greenness / VARI)
-python -m pydoc module6.greenness.calculate_green_intensity
-
-# Membaca dokumentasi submodul M6.3 (Condition Classification)
-python -m pydoc module6.condition.classify_vegetation_condition
-
-# Membaca dokumentasi submodul M6.4 (Yellowing / Chlorosis)
-python -m pydoc module6.yellowing.detect_yellowing
-
-# Membaca dokumentasi submodul M6.5 (Browning / Necrosis)
-python -m pydoc module6.browning.detect_browning
-
-# Membaca dokumentasi submodul M6.2 (Spectral Characteristics)
-python -m pydoc module6.spectral.analyze_color_characteristics
-
-# Membaca dokumentasi Adapter Mock M4
-python -m pydoc module6.adapter.mock_detect_vegetation
+# Mode mesin indeks Modul 4 secara langsung (ExG / ExR / VARI)
+cargo run --release --bin experiment -- --mask-source module4 --method ExG --threshold 0.10
 ```
 
-### B. Menjalankan Server Dokumentasi Interaktif (Browser Web)
+Artefak yang dihasilkan di `./experiment_results/`:
+- `{stem}_module6_analysis.png` — Panel komparatif 2x3 resolusi tinggi yang dirender murni di Rust.
+- `{stem}_condition_map.png`, `{stem}_yellowing_mask.png`, `{stem}_browning_mask.png` — Layer PNG individual transparan.
+- `module6_experiment_summary.csv` — Tabel rekapitulasi 11 metrik untuk seluruh citra.
 
-Developer dapat membuka server dokumentasi lokal interaktif di browser web:
+### B. Menjalankan Plugin CLI Kontrak Module 2 (`main`)
 
-```bash
-python -m pydoc -b
+```powershell
+# 1. Uji kesiapan & dependensi plugin
+cargo run --release --bin main -- --healthcheck
+
+# 2. Eksekusi pipeline berbasis payload JSON
+cargo run --release --bin main -- --input execution_payload.json --output execution_result.json
 ```
-*Perintah ini akan secara otomatis membuka antarmuka web interaktif yang menampilkan hierarki dokumentasi seluruh modul.*
 
-### C. Menghasilkan Berkas Dokumentasi Format HTML
+### C. Membaca Dokumentasi API & Doctest (`rustdoc`)
 
-Untuk menghasilkan berkas HTML statis yang dapat dibagikan kepada tim pengembang:
+```powershell
+# Membangun dokumentasi HTML lengkap (termasuk item privat) dan membukanya di browser
+cargo doc --no-deps --document-private-items --open
 
-```bash
-python -m pydoc -w module6
-```
-*Perintah ini akan membuat berkas `module6.html` yang dapat dibuka di peramban web apa pun tanpa memerlukan server aktif.*
-
-### D. Contoh Penggunaan Modular oleh Pengembang Lain
-
-Anggota tim pengembang dapat mengimpor fungsi secara langsung sesuai kebutuhan:
-
-```python
-import numpy as np
-from module6.greenness import calculate_green_intensity
-from module6.condition import classify_vegetation_condition
-from module6.yellowing import detect_yellowing
-from module6.browning import detect_browning
-
-# Contoh pemanggilan fungsional murni
-vari_grid = calculate_green_intensity(rgb_image, vegetation_mask, method="VARI")
-classified_grid, stats = classify_vegetation_condition(vari_grid, vegetation_mask)
-yellow_mask, yellow_pct = detect_yellowing(rgb_image, vegetation_mask)
-brown_mask, brown_pct = detect_browning(rgb_image, vegetation_mask)
+# Menjalankan seluruh unit test dan contoh kode dokumentasi (doctests)
+cargo test
+cargo test --doc
 ```
 
 ---
 
-## 7. Persyaratan Sistem & Dependensi
+## 6. Gerbang Verifikasi (*Verification Gates*)
 
-Pastikan lingkungan kerja telah terpasang **Python 3.9+** (telah diverifikasi pada Python 3.13.0).
+```powershell
+# 1. Audit Zero Imperative Keywords (wajib 0 temuan)
+Select-String -Path "src\*.rs","src\**\*.rs" -Pattern "\blet\s+mut\b|\bfor\s+|\bwhile\s+|\bloop\b|\.push\(|\.extend\("
 
-Paket pustaka yang diperlukan:
+# 2. Formatting & Strict Clippy (Arity <= 2)
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings -D clippy::too_many_arguments
 
-- `numpy` ($\ge 1.22.0$) — Operasi array numerik vektor murni.
-- `opencv-python` ($\ge 4.5.0$) — Pembacaan format citra masukan.
-- `matplotlib` ($\ge 3.5.0$) — Pembangkitan visualisasi multi-panel beresolusi tinggi.
+# 3. Unit Tests, Doctests, & Rustdoc Build
+cargo test
+cargo test --doc
+cargo doc --no-deps --document-private-items
 
-Instalasi dependensi via `pip`:
-
-```bash
-pip install numpy opencv-python matplotlib
+# 4. Verifikasi read-only boundary pada Aerial-Analytics-Platform (wajib kosong)
+git -C "../Aerial-Analytics-Platform" status --short
 ```
 
----
+## 7. Hasil Uji Eksperimental Terverifikasi (Pure Rust)
 
-## 8. Cara Menjalankan Modul (Usage Guide)
+Seluruh sampel citra pada `assets/` dievaluasi menggunakan binary `experiment` (mode `AutoChromatic`, threshold VARI sehat `0.25` dan stress `0.05`):
 
-### Langkah Eksekusi Otomatis
+| Sampel | Total Piksel | Piksel Kanopi | Cakupan (%) | Mean VARI | Mean Hue (°) | Vigorous (%) | Moderate Stress (%) | Severe Stress (%) | Yellowing (%) | Browning (%) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `IMG_SAMPLE_1.jpeg` | 1,920,000 | 284,507 | 14.8181 | 0.1231 | 90.94 | 6.29 | 69.17 | 24.53 | 2.15 | 3.92 |
+| `IMG_SAMPLE_2.jpeg` | 1,228,800 | 351,730 | 28.6239 | 0.0663 | 76.36 | 0.91 | 52.77 | 46.32 | 27.13 | 23.31 |
+| `IMG_SAMPLE_3.jpeg` | 1,228,800 | 151,081 | 12.295 | 0.0834 | 76.86 | 1.48 | 65.31 | 33.21 | 33.52 | 32.28 |
+| `IMG_SAMPLE_4.jpeg` | 1,228,800 | 115,017 | 9.3601 | 0.0752 | 80.57 | 0.76 | 62.68 | 36.56 | 17.86 | 20.75 |
+| `IMG_SAMPLE_5.jpeg` | 1,228,800 | 269,897 | 21.9643 | 0.0973 | 91.81 | 3.49 | 68.72 | 27.78 | 2.93 | 5.68 |
 
-Skrip `run_experiment_module6.py` dilengkapi dengan fitur **Dynamic Image Asset Discovery**, yang secara otomatis memindai seluruh citra (`.jpg`, `.jpeg`, `.png`, `.webp`) dalam direktori kerja saat ini dan sub-direktorinya secara rekursif tanpa perlu melakukan _hardcoding_ nama file.
-
-Jalankan perintah berikut pada terminal:
-
-```bash
-python run_experiment_module6.py
-```
-
-_Pada sistem berbasis Unix / Linux / macOS:_
-
-```bash
-python3 run_experiment_module6.py
-```
-
----
-
-## 9. Luaran & Hasil Analisis (Output Artifacts)
-
-Setelah proses selesai, modul menghasilkan:
-
-### 1. Panel Visual Multi-Komparatif 2x3 Resolusi Tinggi
-
-Tersimpan di `./experiment_results/<nama_citra>_module6_analysis.png` dengan 6 panel:
-
-1. **Original Aerial RGB Imagery**: Citra asli tampak atas dari drone.
-2. **Mock M4 Vegetation Canopy Mask**: Overlay kanopi aktif (hijau zamrud) terhadap latar belakang desaturasi.
-3. **M6.1 VARI Greenness Intensity Map**: Peta panas nilai indeks VARI dengan colormap _RdYlGn_.
-4. **M6.3 Canopy Condition Classification Map**: Peta diskrit 3 kelas (Hijau = _Vigorous_, Kuning = _Moderate Stress_, Merah = _Severe Stress_, Abu-abu = _Non-vegetation_).
-5. **M6.4 Foliar Chlorosis / Yellowing Mask**: Deteksi daun menguning/klorosis (highlight kuning terang).
-6. **M6.5 Necrosis / Browning Mask**: Deteksi daun terbakar/kering/mati (highlight cokelat bata).
-
----
-
-### 2. Tabel Rekapitulasi Data Statistik (`module6_experiment_summary.csv`)
-
-Tersimpan di `./experiment_results/module6_experiment_summary.csv` dengan kolom:
-
-| Kolom CSV                 | Definisi                                                                  |
-| :------------------------ | :------------------------------------------------------------------------ |
-| `image_name`              | Nama berkas citra drone                                                   |
-| `total_pixels`            | Total resolusi piksel citra ($H \times W$)                                |
-| `vegetation_pixels`       | Jumlah piksel kanopi vegetasi aktif terdeteksi                            |
-| `vegetation_coverage_pct` | Persentase tutupan kanopi terhadap total area citra                       |
-| `mean_vari`               | Rata-rata nilai VARI pada kanopi aktif                                    |
-| `mean_hue_deg`            | Rata-rata derajat sudut Hue HSL pada kanopi ($0^\circ\text{--}360^\circ$) |
-| `vigorous_pct`            | Persentase kanopi dalam kondisi prima ($\text{VARI} \ge 0.25$)            |
-| `moderate_stress_pct`     | Persentase kanopi dalam stres moderat ($0.05 \le \text{VARI} < 0.25$)     |
-| `severe_stress_pct`       | Persentase kanopi dalam stres berat ($\text{VARI} < 0.05$)                |
-| `yellowing_pct`           | Persentase kanopi yang mengalami klorosis/menguning                       |
-| `browning_pct`            | Persentase kanopi yang mengalami nekrosis/daun kering                     |
-
----
-
-## 10. Hasil Uji Eksperimental Terverifikasi
-
-Hasil eksekusi pada 5 dataset sampel citra udara drone:
-
-| Asset Name            | Total Pixels | Canopy Pixels | Coverage | Mean VARI | Mean Hue | Vigorous | Mod. Stress | Sev. Stress | Yellowing | Browning |
-| :-------------------- | :----------: | :-----------: | :------: | :-------: | :------: | :------: | :---------: | :---------: | :-------: | :------: |
-| **IMG_SAMPLE_1.jpeg** |  1,920,000   |    289,420    |  15.07%  |  0.1231   |  90.79°  |  6.21%   |   69.18%    |   24.61%    |   2.21%   |  3.95%   |
-| **IMG_SAMPLE_2.jpeg** |  1,228,800   |    357,580    |  29.10%  |  0.0671   |  76.40°  |  0.92%   |   53.40%    |   45.68%    |  27.21%   |  23.18%  |
-| **IMG_SAMPLE_3.jpeg** |  1,228,800   |    153,623    |  12.50%  |  0.0839   |  76.75°  |  1.42%   |   65.56%    |   33.02%    |  33.68%   |  32.21%  |
-| **IMG_SAMPLE_4.jpeg** |  1,228,800   |    117,802    |  9.59%   |  0.0755   |  80.30°  |  0.70%   |   62.85%    |   36.45%    |  18.54%   |  21.29%  |
-| **IMG_SAMPLE_5.jpeg** |  1,228,800   |    276,008    |  22.46%  |  0.0980   |  91.70°  |  3.50%   |   68.86%    |   27.64%    |   2.96%   |  5.76%   |
-
-### Analisis Kondisi Biologis:
-
-- **Sampel 1 & 5**: Menunjukkan kondisi kanopi yang sehat dengan sudut Hue dominan hijau ($>90^\circ$) dan tingkat degradasi sangat rendah (klorosis $\le 3\%$, nekrosis $\le 5.8\%$).
-- **Sampel 2 & 3**: Menunjukkan kanopi yang mengalami stres berat hingga penuaan/klorosis akut (klorosis mencapai $27.2\%\text{--}33.7\%$, nekrosis $23.2\%\text{--}32.2\%$, dan sudut Hue bergeser ke $76.4^\circ\text{--}76.8^\circ$).
-
----
-
-## 11. Referensi Ilmiah
-
-1. **Coswosk, G. G., et al. (2024)**.  
-   _Utilizing Visible Band Vegetation Indices from Unmanned Aerial Vehicle Images for Maize Phenotyping_.  
-   **Remote Sensing**, 16(16), 3015.  
-   DOI: [10.3390/rs16163015](https://doi.org/10.3390/rs16163015) | Tautan: [MDPI Open Access](https://www.mdpi.com/2072-4292/16/16/3015)
-
-2. **Peticilă, A., Iliescu, P. G., Dinca, L., Popa, A.-Ș., & Murariu, G. (2025)**.  
-   _Vegetation Indices from UAV Imagery: Emerging Tools for Precision Agriculture and Forest Management_.  
-   **AgriEngineering**, 7(12), 431.  
-   DOI: [10.3390/agriengineering7120431](https://doi.org/10.3390/agriengineering7120431) | Tautan: [MDPI Open Access](https://www.mdpi.com/2624-7402/7/12/431)
-
-3. **Matyukira, C., Mhangara, P., Gidey, E., & Hussein, J. (2025)**.  
-   _Assessing environmental drivers of vegetation health using enhanced vegetation index and principal component analysis: a case study of the Cradle Nature Reserve, Gauteng province, South Africa_.  
-   **Geocarto International**, 40(1), 2509873.  
-   DOI: [10.1080/10106049.2025.2509873](https://doi.org/10.1080/10106049.2025.2509873) | Tautan: [Taylor & Francis](https://www.tandfonline.com/doi/full/10.1080/10106049.2025.2509873)
+**Interpretasi Agronomi Singkat:**
+- **`IMG_SAMPLE_1.jpeg` & `IMG_SAMPLE_5.jpeg`**: Menunjukkan kondisi vegetasi yang relatif sehat dengan rata-rata Hue hijau optimal (~91°), `mean_vari` tertinggi (`0.1231` dan `0.0973`), serta persentase gejala klorosis/kuning (`2.15%` dan `2.93%`) dan nekrosis/coklat (`3.92%` dan `5.68%`) yang rendah.
+- **`IMG_SAMPLE_2.jpeg`, `IMG_SAMPLE_3.jpeg`, & `IMG_SAMPLE_4.jpeg`**: Menunjukkan pergeseran Hue ke rentang hijau-kuning (`76.36°–80.57°`), `mean_vari` lebih rendah (`0.0663–0.0834`), porsi stres berat yang lebih tinggi (`33.21%–46.32%`), serta deteksi klorosis (`17.86%–33.52%`) dan pencoklatan/nekrosis (`20.75%–32.28%`) yang signifikan.
