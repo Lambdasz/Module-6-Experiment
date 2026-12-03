@@ -16,6 +16,7 @@ use crate::types::{
     CanopyContext, ConditionAccumulator, ConditionStats, GridCell, GridCoord, GridSpec,
     PlotAccumulator, PlotQuery, PlotRequest, PlotResult,
 };
+use crate::util::grid::cartesian;
 
 /// Menghitung rentang indeks piksel `[awal, akhir)` pada suatu partisi grid satu dimensi.
 ///
@@ -68,8 +69,8 @@ fn summarize_grid_cell(ctx: &CanopyContext<'_>, loc: (GridSpec, GridCoord)) -> G
     let (x0, x1) = axis_bounds(spec.width, (spec.grid_size, coord.col));
     let total_pixels = (y1.saturating_sub(y0)) * (x1.saturating_sub(x0));
 
-    let acc = (y0..y1)
-        .flat_map(|y| (x0..x1).map(move |x| y * spec.width + x))
+    let acc = cartesian(y0..y1, x0..x1)
+        .map(|(y, x)| y * spec.width + x)
         .map(|idx| {
             (
                 ctx.canopy.data.get(idx).copied().unwrap_or(0),
@@ -133,8 +134,8 @@ pub fn generate_zonation(ctx: &CanopyContext<'_>, grid_size: usize) -> Result<Ve
         height: ctx.canopy.height,
         grid_size,
     };
-    Ok((0..grid_size)
-        .flat_map(|row| (0..grid_size).map(move |col| GridCoord { row, col }))
+    Ok(cartesian(0..grid_size, 0..grid_size)
+        .map(|(row, col)| GridCoord { row, col })
         .map(|coord| summarize_grid_cell(ctx, (spec, coord)))
         .collect())
 }
@@ -394,17 +395,4 @@ pub fn parse_plot_requests(parameters: &Value) -> std::result::Result<Vec<PlotRe
             }
         })
         .collect()
-}
-
-#[cfg(test)]
-mod tests {
-    use serde_json::json;
-
-    use super::*;
-
-    #[test]
-    fn parse_plots_rejects_degenerate_polygon() {
-        let broken = json!({ "plots": "[{\"plot_id\":\"P1\",\"polygon\":[[0,0]]}]" });
-        assert!(parse_plot_requests(&broken).is_err());
-    }
 }

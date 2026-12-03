@@ -69,6 +69,7 @@ pub mod io;
 pub mod pipeline;
 pub mod spectral;
 pub mod types;
+pub mod util;
 pub mod yellowing;
 pub mod zonation;
 
