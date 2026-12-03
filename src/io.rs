@@ -1767,26 +1767,10 @@ pub fn run_analysis(input_path: &str, output_path: &str) -> i32 {
     }
 }
 
+// ponytail: test fungsi private tetap inline; pindah ke tests/ saat rdylgn_color keluar ke util/ publik.
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn healthcheck_reports_healthy_rust_runtime() {
-        let info = healthcheck_info();
-        assert_eq!(info["status"], "healthy");
-        assert_eq!(info["runtime"], "rust");
-        assert_eq!(info["dependencies"]["rgb_vegetation"], "available");
-    }
-
-    #[test]
-    fn discover_assets_finds_sample_images_and_skips_results() {
-        let assets = discover_image_assets(Path::new("."));
-        assert!(assets.iter().any(|p| p.ends_with("IMG_SAMPLE_1.jpeg")));
-        assert!(!assets
-            .iter()
-            .any(|p| p.to_string_lossy().contains("experiment_results")));
-    }
 
     #[test]
     fn rdylgn_gradient_endpoints_are_red_and_green() {

@@ -395,16 +395,3 @@ pub fn parse_plot_requests(parameters: &Value) -> std::result::Result<Vec<PlotRe
         })
         .collect()
 }
-
-#[cfg(test)]
-mod tests {
-    use serde_json::json;
-
-    use super::*;
-
-    #[test]
-    fn parse_plots_rejects_degenerate_polygon() {
-        let broken = json!({ "plots": "[{\"plot_id\":\"P1\",\"polygon\":[[0,0]]}]" });
-        assert!(parse_plot_requests(&broken).is_err());
-    }
-}

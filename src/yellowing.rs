@@ -114,30 +114,3 @@ pub fn detect_yellowing(view: &CanopyView<'_>, filter: &YellowingFilter) -> (Bin
     let pct = canopy_hit_percentage(&mask, view.canopy);
     (mask, pct)
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::types::NormalizedRgb;
-
-    #[test]
-    fn graying_low_saturation_is_not_classified_as_yellowing() {
-        let rgb = NormalizedRgb {
-            width: 1,
-            height: 1,
-            pixels: vec![[0.5, 0.5, 0.49]],
-        };
-        let canopy = BinaryMask {
-            width: 1,
-            height: 1,
-            data: vec![1],
-        };
-        let view = CanopyView {
-            rgb: &rgb,
-            canopy: &canopy,
-        };
-        let (mask, pct) = detect_yellowing(&view, &YellowingFilter::canonical());
-        assert_eq!(mask.data, vec![0]);
-        assert_eq!(pct, 0.0);
-    }
-}

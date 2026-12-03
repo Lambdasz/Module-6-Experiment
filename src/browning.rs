@@ -83,30 +83,3 @@ pub fn detect_browning(view: &CanopyView<'_>, filter: &BrowningFilter) -> (Binar
     let pct = canopy_hit_percentage(&mask, view.canopy);
     (mask, pct)
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::types::NormalizedRgb;
-
-    #[test]
-    fn background_pixels_never_register_as_browning() {
-        let rgb = NormalizedRgb {
-            width: 2,
-            height: 1,
-            pixels: vec![[0.8, 0.2, 0.1], [0.8, 0.2, 0.1]],
-        };
-        let canopy = BinaryMask {
-            width: 2,
-            height: 1,
-            data: vec![0, 0],
-        };
-        let view = CanopyView {
-            rgb: &rgb,
-            canopy: &canopy,
-        };
-        let (mask, pct) = detect_browning(&view, &BrowningFilter::canonical());
-        assert_eq!(mask.data, vec![0, 0]);
-        assert_eq!(pct, 0.0);
-    }
-}

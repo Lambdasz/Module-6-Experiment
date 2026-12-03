@@ -111,37 +111,3 @@ pub fn calculate_mean_canopy_vari(vari_grid: &[f64], canopy: &BinaryMask) -> f64
         acc.sum / acc.count as f64
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn mean_vari_returns_zero_when_canopy_empty() {
-        let canopy = BinaryMask {
-            width: 2,
-            height: 1,
-            data: vec![0, 0],
-        };
-        assert_eq!(calculate_mean_canopy_vari(&[0.5, 0.8], &canopy), 0.0);
-    }
-
-    #[test]
-    fn green_intensity_rejects_unsupported_method() {
-        let rgb = NormalizedRgb {
-            width: 1,
-            height: 1,
-            pixels: vec![[0.2, 0.6, 0.1]],
-        };
-        let canopy = BinaryMask {
-            width: 1,
-            height: 1,
-            data: vec![1],
-        };
-        let view = CanopyView {
-            rgb: &rgb,
-            canopy: &canopy,
-        };
-        assert!(calculate_green_intensity(&view, "NDVI").is_err());
-    }
-}
