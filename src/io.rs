@@ -30,6 +30,7 @@ use crate::types::{
     AnalysisInput, ArtifactRecord, BinaryMask, CanopyMaskSource, GeoBounds, PipelineConfig,
     RasterExtent, VegetationAnalysisOutput,
 };
+use crate::util::grid::cartesian;
 use crate::zonation::parse_plot_requests;
 
 const SUPPORTED_IMAGE_EXTS: [&str; 5] = [".jpg", ".jpeg", ".png", ".webp", ".tif"];
@@ -1076,19 +1077,17 @@ fn sample_canvas_pixel(layout: &PanelCanvasLayout<'_>, coord: (u32, u32)) -> [u8
         return rdylgn_color(t);
     }
 
-    let panel_hit = (0..2usize)
-        .flat_map(|row| (0..3usize).map(move |col| (row, col)))
-        .find_map(|(row, col)| {
-            let x0 = layout.col_xs[col];
-            let y0 = layout.row_ys[row];
-            let x1 = x0 + layout.panel_w;
-            let y1 = y0 + layout.panel_h;
-            if px >= x0 && px < x1 && py >= y0 && py < y1 {
-                Some((row * 3 + col, px - x0, py - y0))
-            } else {
-                None
-            }
-        });
+    let panel_hit = cartesian(0..2usize, 0..3usize).find_map(|(row, col)| {
+        let x0 = layout.col_xs[col];
+        let y0 = layout.row_ys[row];
+        let x1 = x0 + layout.panel_w;
+        let y1 = y0 + layout.panel_h;
+        if px >= x0 && px < x1 && py >= y0 && py < y1 {
+            Some((row * 3 + col, px - x0, py - y0))
+        } else {
+            None
+        }
+    });
 
     match panel_hit {
         Some((panel_idx, local_x, local_y)) => {
@@ -1342,11 +1341,8 @@ pub fn generate_multipanel_visualization(
     let save_path = output_dir.join(format!("{stem}_module6_analysis.png"));
 
     let layout = build_panel_layout(output);
-    let layout_ref = &layout;
-    let raw_pixels: Vec<u8> = (0..layout.canvas_h)
-        .flat_map(move |y| {
-            (0..layout.canvas_w).flat_map(move |x| sample_canvas_pixel(layout_ref, (x, y)))
-        })
+    let raw_pixels: Vec<u8> = cartesian(0..layout.canvas_h, 0..layout.canvas_w)
+        .flat_map(|(y, x)| sample_canvas_pixel(&layout, (x, y)))
         .collect();
 
     RgbImage::from_raw(layout.canvas_w, layout.canvas_h, raw_pixels)

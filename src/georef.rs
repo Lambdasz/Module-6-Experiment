@@ -11,6 +11,7 @@ use serde_json::Value;
 use crate::constants::ASSUMED_HFOV_DEG;
 use crate::error::{PluginError, Result};
 use crate::types::{GeoBounds, GeoPoint, RasterExtent};
+use crate::util::grid::cartesian;
 
 /// Mem-parsing override eksplisit `[min_lon, min_lat, max_lon, max_lat]` dari `parameters["image_bounds"]`.
 ///
@@ -316,7 +317,7 @@ fn pixel_center_geo(extent: &RasterExtent, coord: (usize, usize)) -> GeoPoint {
 
 /// Membangun mask boolean selektor piksel berurutan *row-major* yang jatuh di dalam suatu poligon geografis.
 ///
-/// Memanfaatkan produk Kartesius murni `(0..height).flat_map(|y| (0..width).map(...))`
+/// Memanfaatkan produk Kartesius murni [`cartesian`]`(0..height, 0..width)`
 /// tanpa iterasi imperatif atau mutasi vektor.
 ///
 /// # Arguments
@@ -340,9 +341,7 @@ pub fn polygon_pixel_mask(extent: &RasterExtent, ring: &[(f64, f64)]) -> Vec<boo
     if extent.width == 0 || extent.height == 0 {
         return Vec::new();
     }
-    (0..extent.height)
-        .flat_map(|y| {
-            (0..extent.width).map(move |x| point_in_polygon(pixel_center_geo(extent, (x, y)), ring))
-        })
+    cartesian(0..extent.height, 0..extent.width)
+        .map(|(y, x)| point_in_polygon(pixel_center_geo(extent, (x, y)), ring))
         .collect()
 }
